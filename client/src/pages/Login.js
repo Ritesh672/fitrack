@@ -1,9 +1,46 @@
-import React from 'react';
+import React , {useState} from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Lock, ArrowRight, Github, Chrome } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 const LoginPage = () => {
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: ""
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+// handle change
+  function handleChange(event){
+    const {name , value} = event.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]:value
+    }));
+  }
+  
+  // handle the submit
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    console.log(formData)
+    try {
+      const response = await axios.post("http://localhost:5000/auth/login", formData);
+      console.log(response.data);
+      alert("Login successful");
+      // You might want to redirect the user or clear the form here
+    } catch (err) {
+      console.log(err);
+      setError(err.response?.data?.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <motion.div 
@@ -16,13 +53,16 @@ const LoginPage = () => {
           <p className="text-gray-500 mt-2">Please enter your details to sign in</p>
         </div>
 
-        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+        <form className="space-y-5" onSubmit={handleSubmit}>
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 ml-1">Email</label>
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input 
                 type="email" 
+                name='email'
+                onChange={handleChange}
+                value={formData.email}
                 placeholder="hello@example.com"
                 className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition-all"
               />
@@ -35,6 +75,9 @@ const LoginPage = () => {
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input 
                 type="password" 
+                name='password'
+                onChange={handleChange}
+                value={formData.password}
                 placeholder="••••••••"
                 className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition-all"
               />
@@ -43,7 +86,7 @@ const LoginPage = () => {
 
           <div className="flex items-center justify-between text-sm px-1">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+              <input  type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
               <span className="text-gray-600">Remember me</span>
             </label>
             <a href="#" className="text-indigo-600 font-semibold hover:underline">Forgot password?</a>

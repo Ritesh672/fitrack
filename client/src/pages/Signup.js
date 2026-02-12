@@ -1,8 +1,53 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { User, Mail, Lock, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, CheckCircle2 } from 'lucide-react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+
+
+
 
 const SignupPage = () => {
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: ""
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+
+  function handleChange(event){
+    const {name , value} = event.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]:value
+    }));
+  }
+  
+  // handle the submit
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    console.log(formData)
+    try {
+      const response = await axios.post("http://localhost:5000/auth/signup", formData);
+      console.log(response.data);
+      alert("Account created successfully");
+      navigate("/");
+
+      // You might want to redirect the user or clear the form here
+    } catch (err) {
+      console.log(err);
+      setError(err.response?.data?.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex">
       {/* Left Side: Branding/Promotion */}
@@ -39,26 +84,20 @@ const SignupPage = () => {
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Create an account</h2>
           <p className="text-gray-500 mb-8">Let's get you set up with a new account.</p>
 
-          <form className="space-y-5">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">First Name</label>
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                  <input type="text" placeholder="John" className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Last Name</label>
-                <input type="text" placeholder="Doe" className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" />
-              </div>
-            </div>
-
+          <form className="space-y-5" onSubmit={handleSubmit}>
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                <input type="email" placeholder="john@example.com" className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" />
+                <input 
+                  name='email' 
+                  onChange={handleChange} 
+                  value={formData.email} 
+                  type="email" 
+                  placeholder="john@example.com" 
+                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" 
+                  required
+                />
               </div>
             </div>
 
@@ -66,12 +105,38 @@ const SignupPage = () => {
               <label className="text-sm font-medium text-gray-700">Password</label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                <input type="password" placeholder="Min. 8 characters" className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" />
+                <input 
+                  name='password' 
+                  onChange={handleChange} 
+                  value={formData.password} 
+                  type="password" 
+                  placeholder="Min. 8 characters" 
+                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" 
+                  required
+                />
               </div>
             </div>
 
-            <button className="w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:bg-black transition-all shadow-lg active:scale-[0.98] mt-4">
-              Create Account
+            {error && (
+              <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-red-600 rounded-full" />
+                {error}
+              </div>
+            )}
+
+            <button 
+              disabled={loading}
+              className={`w-full py-4 rounded-xl font-bold text-white transition-all shadow-lg active:scale-[0.98] mt-4 flex items-center justify-center gap-2
+                ${loading ? 'bg-indigo-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700'}`}
+            >
+              {loading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                "Create Account"
+              )}
             </button>
           </form>
 
